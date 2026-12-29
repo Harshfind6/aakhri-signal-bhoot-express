@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071522">
+<title>Aakhri Signal — Bhoot Express</title>
+<style>
+:root{--night:#071522;--deep:#0b2230;--teal:#123d46;--mint:#8de1c5;--amber:#ffc66d;--cream:#fff1d1;--red:#ff7777}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--night);color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:manipulation}
+body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 5%,#183d4a 0,#0b2230 45%,#06111d 100%)}
+#game{position:relative;width:min(100vw,1100px);height:min(100dvh,820px);min-height:500px;overflow:hidden;background:linear-gradient(#0b2331 0%,#102d37 55%,#091b25 100%);isolation:isolate}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+#top{position:absolute;z-index:3;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+.brand{font-weight:1000;letter-spacing:.08em;font-size:clamp(12px,2vw,17px);text-shadow:0 2px 12px #000}.brand small{display:block;color:#9fc7c2;font-size:10px;letter-spacing:.18em}
+.hud{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.stat{background:#071722d9;border:1px solid #6a9d9a55;border-radius:12px;padding:7px 10px;min-width:58px;text-align:center;box-shadow:0 5px 16px #0004}.stat b{display:block;font-size:clamp(15px,2.4vw,21px);line-height:1.1;color:var(--amber);font-variant-numeric:tabular-nums}.stat span{font-size:9px;color:#a9c8c1;letter-spacing:.12em;text-transform:uppercase}#lives{letter-spacing:3px;font-size:18px!important;color:#ffc66d!important;text-shadow:0 0 8px #ffc66d66}#lives .empty{color:#547078;text-shadow:none}
+#station{position:absolute;z-index:2;top:12%;left:50%;transform:translateX(-50%);padding:8px 22px 9px;border:3px solid #c88d4e;border-radius:7px;background:linear-gradient(#27474b,#102a32);box-shadow:0 0 0 4px #081821,0 7px 24px #0009;color:#ffda96;font-weight:1000;letter-spacing:.14em;font-size:clamp(12px,2.5vw,22px);white-space:nowrap;text-shadow:0 2px #5b351c}
+#station:before,#station:after{content:"✦";color:#ffd17d;margin:0 9px}
+#tracks{position:absolute;z-index:1;left:0;right:0;top:28%;height:48%;pointer-events:none}
+#bubble{position:absolute;z-index:5;left:50%;top:25%;transform:translateX(-50%);max-width:80%;padding:8px 13px;border-radius:14px;background:#fff1d9;color:#26343a;font-size:clamp(12px,2vw,15px);font-weight:800;box-shadow:0 5px 0 #9b744d;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;text-align:center}
+#bubble.show{opacity:1;transform:translate(-50%,-5px)}
+#controls{position:absolute;z-index:4;bottom:12px;left:12px;right:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.signal{min-height:76px;border:2px solid #ffffff36;border-radius:17px;color:#081820;font-weight:1000;box-shadow:0 6px 0 #0006,inset 0 2px #ffffff55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;user-select:none;transition:transform .08s,filter .1s}
+.signal:active{transform:translateY(4px);box-shadow:0 2px 0 #0006}.signal .shape{font-size:27px;line-height:1}.signal .name{font-size:10px;letter-spacing:.08em}.signal.next-platform{outline:3px solid #fff2b0;outline-offset:2px}.signal .shape{font-size:24px;line-height:1}.signal .name{font-size:10px;letter-spacing:.12em}.signal .key{font-size:9px;opacity:.65}
+#utility{position:absolute;z-index:4;bottom:104px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.util{border:1px solid #9ec6b477;background:#09202bdc;color:#fce8c6;border-radius:12px;padding:9px 13px;font-weight:800;font-size:12px;cursor:pointer;min-height:40px}
+.util:disabled{opacity:.4;cursor:default}.util em{color:var(--amber);font-style:normal}
+#lanternEnergy{font-size:10px;color:#b9d2c8;margin-left:6px}
+#hint{font-size:11px;color:#c4d6c8;text-shadow:0 2px 4px #000;flex:1;text-align:center}
+.overlay{position:absolute;z-index:10;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(#06131dcc,#06131deF);backdrop-filter:blur(5px)}
+.panel{width:min(540px,100%);max-height:94%;overflow:auto;text-align:center;padding:clamp(20px,4vw,34px);border:1px solid #b28a5a88;border-radius:24px;background:linear-gradient(145deg,#173843f5,#091b28f7);box-shadow:0 20px 70px #000b,inset 0 1px #ffffff20}
+.eyebrow{color:#ffc66d;font-size:11px;letter-spacing:.28em;font-weight:900}.panel h1{font-size:clamp(30px,7vw,54px);line-height:.98;margin:12px 0 8px;color:#fff0d1;text-shadow:0 4px 0 #5a3925,0 0 28px #ffbd5a44}.panel h1 span{color:#ffca77}.subtitle{color:#a9d0c4;font-weight:700;margin:0 0 18px}.instructions{display:grid;gap:8px;text-align:left;margin:20px 0}.instructions div{padding:10px 12px;background:#06192388;border:1px solid #8eb9aa33;border-radius:11px;font-size:13px;color:#e7e3d0}.instructions b{color:#ffcf83}.big{width:100%;border:0;border-radius:15px;padding:16px;background:linear-gradient(#ffd98f,#e89d4c);color:#2b2118;font-weight:1000;font-size:18px;letter-spacing:.08em;box-shadow:0 6px 0 #94592e;cursor:pointer}.big:active{transform:translateY(3px);box-shadow:0 3px 0 #94592e}.smallnote{font-size:10px;color:#87aaa5;margin-top:13px}
+#pauseOverlay,#endOverlay{display:none}
+#pauseOverlay .panel{max-width:380px}
+#endScore{font-size:44px;font-weight:1000;color:#ffce7c;margin:8px}
+#rank{font-size:20px;font-weight:900;color:#a8e4ce;margin:5px}
+#toast{position:absolute;z-index:8;top:19%;left:50%;transform:translateX(-50%);padding:8px 14px;background:#ffcc78;color:#332719;font-weight:1000;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+.hidden{display:none!important}
+@media(max-width:600px){#game{height:100dvh;min-height:0}#top{left:7px;right:7px;top:7px;gap:4px}.brand{font-size:9px;letter-spacing:.04em}.brand small{font-size:7px;letter-spacing:.08em}.hud{gap:3px}.stat{min-width:39px;padding:5px 4px}.stat b{font-size:14px}.stat span{font-size:7px}#lives{font-size:15px!important;letter-spacing:1px!important}.brand{font-size:11px}.stat{padding:6px 7px;min-width:49px}.stat span{font-size:8px}#station{top:13%;font-size:clamp(11px,3.4vw,17px);padding:7px 12px}#tracks{top:29%;height:45%}#utility{bottom:103px}#hint{display:none}.signal{min-height:72px}.signal .shape{font-size:22px}#controls{bottom:10px;gap:6px;left:8px;right:8px}.util{padding:8px 10px}}
+@media(max-height:620px){#station{top:10%}#tracks{top:24%;height:48%}#utility{bottom:88px}.signal{min-height:62px}#controls{bottom:7px}.panel{padding:16px}.instructions{gap:5px;margin:12px 0}}
+@media(max-width:370px){#utility{left:6px;right:6px;gap:4px}.util{font-size:10px;padding:7px 8px;min-height:42px}#controls{left:6px;right:6px;gap:5px}.signal{min-height:68px}.signal .name{font-size:8px}.signal .key{font-size:8px}}
+@media(max-height:560px){#station{top:9%}#utility{bottom:82px}.signal{min-height:58px}#controls{bottom:5px}}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="scene"></canvas>
+<div id="top"><div class="brand">AAKHRI SIGNAL <small>BHOOT EXPRESS • NIGHT DUTY</small></div><div class="hud">
+<div class="stat"><b id="score">0000</b><span>Score</span></div><div class="stat"><b id="combo">×1</b><span>Combo</span></div><div class="stat"><b id="time">90</b><span>Seconds</span></div><div class="stat"><b id="lives" aria-label="3 of 3 lanterns">●●●</b><span>Lanterns</span></div>
+</div></div>
+<div id="station">BHOOTPUR JUNCTION</div>
+<div id="bubble"></div><div id="toast"></div>
+<div id="utility"><button class="util" id="pauseBtn">Ⅱ Pause</button><div id="hint">Route the FRONT train • 1 / 2 / 3 or A / S / D</div><button class="util" id="lanternBtn">☼ Lantern <em id="energy">3</em></button><button class="util" id="muteBtn">Sound: On</button></div>
+<div id="controls">
+<button class="signal" data-platform="0" style="background:linear-gradient(#ff9b78,#e46d60)"><span class="shape">●</span><span class="name">RED • CIRCLE</span><span class="key">1 / A</span></button>
+<button class="signal" data-platform="1" style="background:linear-gradient(#9de6c7,#56b99e)"><span class="shape">▲</span><span class="name">GREEN • TRIANGLE</span><span class="key">2 / S</span></button>
+<button class="signal" data-platform="2" style="background:linear-gradient(#ffe08a,#e9b44e)"><span class="shape">★</span><span class="name">GOLD • STAR</span><span class="key">3 / D</span></button>
+</div>
+<div class="overlay" id="startOverlay"><div class="panel">
+<div class="eyebrow">INDIAN RAILWAYS • PARANORMAL DIVISION</div><h1>AAKHRI SIGNAL<br><span>— BHOOT EXPRESS —</span></h1><p class="subtitle">Ek station. Teen platform. Aur bahut saare un-dead passengers.</p>
+<div class="instructions">
+<div>🚂 <b>Train ko usi rang + symbol ke platform par bhejo!</b></div>
+<div>🎛️ <b>1 / 2 / 3</b> ya <b>A / S / D</b> dabao — front train route karo.</div>
+<div>☼ <b>Lantern</b> se Bhoot Express ka asli rang aur shape 2 sec dekho.</div>
+<div>☕ Chai train ko sahi bhejo: 5 sec ke liye time slow. 90 sec survive karo!</div>
+</div><button class="big" id="startBtn">🚦 START NIGHT DUTY</button><div class="smallnote">Best score saves on this device • Sound starts after your first tap</div>
+</div></div>
+<div class="overlay" id="pauseOverlay"><div class="panel"><div class="eyebrow">SIGNAL ROOM</div><h1>PAUSED</h1><p class="subtitle">Chai break sanctioned by the spirits.</p><button class="big" id="resumeBtn">RESUME DUTY</button></div></div>
+<div class="overlay" id="endOverlay"><div class="panel"><div class="eyebrow">DUTY COMPLETE</div><h1 id="endTitle">NIGHT OVER</h1><div id="endScore">0</div><div id="rank">Platform ka Picasso!</div><p class="subtitle" id="endStats"></p><p class="smallnote" id="bestLine"></p><button class="big" id="againBtn">↻ PLAY AGAIN</button></div></div>
+</div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('scene'),ctx=canvas.getContext('2d');
+const COLORS=['#f07865','#65c9a8','#f2bd55'], NAMES=['RED','GREEN','GOLD'], SHAPES=['●','▲','★'];
+let W=0,H=0,dpr=1,trains=[],score=0,combo=0,lives=3,saved=0,elapsed=0,energy=3,energyClock=0,spawnClock=0,gameState='start',muted=false,audio=null,ambienceGain=null,last=0,slowUntil=0,shuffleUntil=0,nextBoss=30,shake=0,particles=[],fog=0,dialogueTimer=0,trainId=0,platformOrder=[0,1,2],bossTimer=0;
+const jokes=['Ticket hai? Nahi? Phir bhi chalo, aatma ho!','Platform change? Meri afterlife bhi confusing hai.','Bhai, window seat milegi kya?','TC ko bolo main invisible hoon.','Yeh safar moksh tak jaayega!','Chai garam, passenger paranormal.','Aaj ka bhoot quota poora hua?','Mummy ko bolna late aaunga.','Arre wah, VIP aatma service!','Seat belt baandh lo, hawa mein jhatka aayega!'];
+const bossLines=['Platform shuffle! Ab kismat hi signal hai!','Arre masterji, rangoli bana di maine!','Darr gaye? Main toh bas duty inspect kar raha!'];
+function resize(){const r=$('game').getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function ensureAudio(){if(muted)return;try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();if(!ambienceGain){const master=audio.createGain();master.gain.value=.022;master.connect(audio.destination);ambienceGain=master;for(const [f,v] of [[54,.42],[81,.18]]){const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(master);o.start()}}ambienceGain.gain.setTargetAtTime(muted?0:.022,audio.currentTime,.08)}catch(e){}}
+function sound(type){if(muted)return;try{ensureAudio();if(!audio)return;const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);let f=type==='whistle'?660:type==='clack'?180:type==='good'?520:type==='bad'?110:type==='sting'?245:330;o.type=type==='bad'?'sawtooth':'sine';o.frequency.setValueAtTime(f,t);if(type==='whistle')o.frequency.exponentialRampToValueAtTime(980,t+.28);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(type==='bad'?.13:.075,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+(type==='whistle'?.5:type==='bad'?.35:.22));o.start(t);o.stop(t+(type==='whistle'?.52:.4))}catch(e){}}
+function showBubble(text){$('bubble').textContent=text;$('bubble').classList.add('show');dialogueTimer=2.1}
+function toast(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),1450)}
+function updatePlatforms(){document.querySelectorAll('.signal').forEach((b,i)=>{const c=platformOrder[i];b.style.background=`linear-gradient(${['#ff9b78,#e46d60','#9de6c7,#56b99e','#ffe08a,#e9b44e'][c]})`;b.querySelector('.shape').textContent=SHAPES[c];b.querySelector('.name').textContent=NAMES[c]+' • '+['CIRCLE','TRIANGLE','STAR'][c]})}
+function updateHUD(){$('score').textContent=String(score).padStart(4,'0');$('combo').textContent='×'+(1+Math.floor(combo/3));$('time').textContent=Math.ceil(Math.max(0,90-elapsed));$('lives').innerHTML=Array.from({length:3},(_,i)=>`<span class="${i<lives?'full':'empty'}">${i<lives?'●':'○'}</span>`).join('');$('lives').setAttribute('aria-label',`${lives} of 3 lanterns`);$('energy').textContent=energy;$('lanternBtn').disabled=energy<=0;$('lanternBtn').style.opacity=energy<=0?'.55':'1'}
+function frontTrain(){return trains.reduce((a,b)=>!a||b.x>a.x?b:a,null)}
+function spawn(){const limit=elapsed<12?1:2;if(trains.length>=limit)return false;const spawnX=-190;const back=trains.length?Math.min(...trains.map(t=>t.x)):Infinity;if(trains.length&&back-spawnX<230)return false;const roll=Math.random(),special=roll<.19?'ghost':roll<.38?'chai':'normal',c=Math.floor(Math.random()*3),lane=Math.floor(Math.random()*3);trains.push({id:++trainId,color:c,shape:c,type:special,lane,x:spawnX-(Math.random()*14),revealed:false,revealUntil:0});sound('whistle');return true}
+function trainSpeed(){return (W<600?100:120)+elapsed*1.05}
+function route(index){if(gameState!=='playing')return;const t=frontTrain();if(!t){toast('Signal clear, masterji!');return}if(t.type==='ghost'&&!(t.revealed&&elapsed<t.revealUntil)){toast('Pehle Lantern dikhao, masterji!');return}const target=platformOrder[index];if(t.color===target&&t.shape===target){score+=10+Math.floor(combo/3)*5;combo++;saved++;if(t.type==='chai'){slowUntil=elapsed+5;toast('CHAI BREAK! Time 5 sec slow — aaram se!');showBubble('Chai peelo, duniya ruk jaayegi!')}else showBubble(jokes[Math.floor(Math.random()*jokes.length)]);sound('good');burst(W*.5,H*.55,combo>=3?24:10);trains=trains.filter(x=>x.id!==t.id)}else mistake('Arre! Galat platform. Bhoot ne review mein 1 star diya!');updateHUD()}
+function mistake(msg){lives=Math.max(0,lives-1);combo=0;shake=13;sound('bad');showBubble(msg);burst(W*.5,H*.56,15,true);updateHUD();if(lives<=0)endGame()}
+function reveal(){if(gameState!=='playing'||energy<=0)return;const t=frontTrain();if(!t||t.type!=='ghost'){toast('Lantern sirf Bhoot Express ke liye!');return}energy--;t.revealed=true;t.revealUntil=elapsed+2;showBubble('Aha! '+NAMES[t.color]+' '+['CIRCLE','TRIANGLE','STAR'][t.shape]+' — ab signal do!');sound('clack');updateHUD()}
+function burst(x,y,n,bad=false){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*260,vy:(Math.random()-.8)*230,life:.5+Math.random()*.6,color:bad?(Math.random()<.5?'#d6f5ec':'#a5c7ff'):['#ffd27d','#8de1c5','#fff0bc'][i%3],size:2+Math.random()*4})}
+function boss(){shuffleUntil=elapsed+5;platformOrder=[1,2,0];updatePlatforms();fog=Math.min(1,fog+.5);toast('STATION MASTER BOOT: '+bossLines[Math.floor(Math.random()*bossLines.length)]);showBubble('PLATFORM SHUFFLE! 5 seconds — sambhal ke!');sound('sting');burst(W/2,H*.45,35)}
+function start(){ensureAudio();score=0;combo=0;lives=3;saved=0;elapsed=0;energy=3;energyClock=0;spawnClock=0;trains=[];particles=[];slowUntil=0;shuffleUntil=0;nextBoss=30;fog=0;shake=0;trainId=0;platformOrder=[0,1,2];updatePlatforms();gameState='playing';$('startOverlay').classList.add('hidden');$('endOverlay').style.display='none';$('pauseOverlay').style.display='none';last=performance.now();updateHUD();spawn();requestAnimationFrame(loop)}
+function pause(){if(gameState==='playing'){gameState='paused';$('pauseOverlay').style.display='flex'}else if(gameState==='paused') {gameState='playing';$('pauseOverlay').style.display='none';last=performance.now();requestAnimationFrame(loop)}}
+function endGame(){if(gameState==='ended')return;gameState='ended';let previous=0;try{previous=Number(localStorage.getItem('bhootBest')||0)}catch(e){}const best=Math.max(score,previous);try{localStorage.setItem('bhootBest',String(best))}catch(e){}$('endTitle').textContent=lives?'DUTY COMPLETE':'SIGNAL GONE';$('endScore').textContent=score+' PTS';const rank=score>=450?'Moksh Express CEO':score>=280?'Bhootpur Legend':score>=150?'Platform ka Picasso!':score>=60?'Chai-Paani Champion':'Naya-naya Signal Master';$('rank').textContent=rank;$('endStats').textContent=`${saved} trains safely routed • ${Math.ceil(elapsed)} seconds on duty`;$('bestLine').textContent=`Personal best: ${best} points`;$('endOverlay').style.display='flex';sound('sting')}
+function update(dt){if(gameState!=='playing')return;const timeScale=elapsed<slowUntil?.48:1;elapsed=Math.min(90,elapsed+dt);if(energy<3){energyClock+=dt;if(energyClock>=9){energy++;energyClock=0}}else energyClock=0;if(elapsed>=nextBoss){boss();nextBoss+=30}if(shuffleUntil&&elapsed>=shuffleUntil){shuffleUntil=0;platformOrder=[0,1,2];updatePlatforms();showBubble('Platforms wapas normal. Signal master zindabad!')}
+const interval=Math.max(.95,1.75-elapsed*.006);spawnClock+=dt;if(spawnClock>=interval){if(spawn())spawnClock=0;else spawnClock=Math.min(spawnClock,interval+.4)}
+const move=trainSpeed()*timeScale*dt;for(const t of [...trains]){t.x+=move;if(t.x>W-(W<420?142:174)/2-8){if(t.id===frontTrain()?.id){trains=trains.filter(q=>q.id!==t.id);mistake('Train junction tak aa gayi! Signal kahan tha?')}else t.x=W*.82}}
+if(elapsed>=90&&gameState==='playing')endGame();fog=Math.max(0,Math.min(.72,elapsed/130));if(shake>0)shake=Math.max(0,shake-dt*35);if(dialogueTimer>0){dialogueTimer-=dt;if(dialogueTimer<=0)$('bubble').classList.remove('show')}for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=150*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);updateHUD()}
+function drawShape(c,x,y,r,shape){ctx.fillStyle=c;ctx.beginPath();if(shape===0)ctx.arc(x,y,r,0,Math.PI*2);else if(shape===1){ctx.moveTo(x,y-r);ctx.lineTo(x+r,y+r);ctx.lineTo(x-r,y+r);ctx.closePath()}else{for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath()}ctx.fill();ctx.strokeStyle='#fff9';ctx.lineWidth=2;ctx.stroke()}
+function draw(){ctx.clearRect(0,0,W,H);ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);const horizon=H*.69;
+ctx.fillStyle='#f5d99b';ctx.beginPath();ctx.arc(W*.82,H*.16,Math.min(42,W*.07),0,7);ctx.fill();ctx.fillStyle='#183640';ctx.beginPath();ctx.arc(W*.84,H*.145,Math.min(37,W*.065),0,7);ctx.fill();
+for(let i=0;i<8;i++){let x=((i*173+elapsed*7)%(W+150))-75;ctx.fillStyle=i%2?'#102b35':'#0d2631';ctx.fillRect(x,horizon-40-(i%3)*22,34,90);ctx.fillRect(x-9,horizon-47-(i%3)*22,52,9);ctx.fillStyle='#d99e58';ctx.fillRect(x+9,horizon-28-(i%3)*22,5,9)}
+ctx.fillStyle='#102b31';ctx.fillRect(0,horizon,W,H-horizon);
+for(let lane=0;lane<3;lane++){let y=H*(.36+lane*.115);ctx.strokeStyle='#738b83';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,y+24);ctx.lineTo(W,y+24);ctx.moveTo(0,y+42);ctx.lineTo(W,y+42);ctx.stroke();ctx.strokeStyle='#394e4c';ctx.lineWidth=2;for(let x=-20;x<W;x+=35){ctx.beginPath();ctx.moveTo(x,y+16);ctx.lineTo(x+12,y+49);ctx.stroke()}}
+for(let i=0;i<3;i++){const px=W*(.18+i*.32),py=H*.70;ctx.fillStyle='#152f36';ctx.fillRect(px-75,py,150,13);ctx.fillStyle='#d0a66c';ctx.fillRect(px-62,py+12,124,5);ctx.fillStyle='#ffcc78';ctx.beginPath();ctx.arc(px,py-4,5,0,7);ctx.fill();ctx.fillStyle='#8caa9c';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('PLATFORM '+(i+1),px,py+34)}
+for(let i=0;i<4;i++){let x=W*(.08+i*.29);ctx.strokeStyle='#5e7c73';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,H*.34);ctx.lineTo(x,H*.57);ctx.stroke();ctx.fillStyle='#ffc66d';ctx.beginPath();ctx.arc(x,H*.34,7,0,7);ctx.fill();ctx.fillStyle='#ffc66d18';ctx.beginPath();ctx.arc(x,H*.34,33,0,7);ctx.fill()}
+const front=frontTrain(),pulse=.5+.5*Math.sin(performance.now()/150);
+for(const t of trains){const y=H*(.36+t.lane*.115),isFront=t===front,hidden=t.type==='ghost'&&!(t.revealed&&elapsed<t.revealUntil),tw=W<420?142:174,th=60,left=t.x-tw/2;ctx.save();ctx.globalAlpha=hidden?.72:1;
+ctx.fillStyle=hidden?'#b8d9d1':'#244b50';ctx.strokeStyle=isFront?`rgba(255,220,130,${.65+.35*pulse})`:'#b6d1bd';ctx.lineWidth=isFront?4:2;if(isFront){ctx.shadowColor='#ffd27d';ctx.shadowBlur=10+12*pulse}ctx.beginPath();ctx.roundRect(left,y-th/2,tw,th,13);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+ctx.fillStyle='#e5b56c';ctx.fillRect(left+tw-24,y-19,22,34);ctx.fillStyle='#122d37';for(let k=0;k<3;k++){ctx.beginPath();ctx.roundRect(left+13+k*35,y-19,25,19,4);ctx.fill()}ctx.fillStyle='#ffc66d';ctx.beginPath();ctx.arc(left+tw-13,y-5,7,0,7);ctx.fill();ctx.fillStyle='#0c2028';ctx.beginPath();ctx.arc(left+31,y+th/2-1,10,0,7);ctx.arc(left+tw-38,y+th/2-1,10,0,7);ctx.fill();
+if(hidden){ctx.fillStyle=COLORS[t.color];ctx.shadowColor=COLORS[t.color];ctx.shadowBlur=18;ctx.beginPath();ctx.arc(t.x,y-3,10,0,7);ctx.fill();ctx.shadowBlur=0}else{drawShape(COLORS[t.color],t.x,y-4,17,t.shape);if(t.type==='chai'){ctx.fillStyle='#fff0d1';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('CHAI',t.x,y-th/2-7)}else if(t.type==='ghost'){ctx.fillStyle='#c4e8dd';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('BHOOT EXPRESS',t.x,y-th/2-7)}}
+if(isFront){ctx.fillStyle='#ffcf7c';ctx.font='1000 10px system-ui';ctx.textAlign='center';ctx.fillText('▼ NEXT',t.x,y-th/2-13)}ctx.restore()}
+for(let i=0;i<3;i++){let x=W*(.18+i*.32)+42,y=H*.675+Math.sin(elapsed*2+i)*3;ctx.fillStyle='#d8f0dc';ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(x,y-12,8,Math.PI,0);ctx.lineTo(x+8,y+9);ctx.quadraticCurveTo(x+4,y+4,x,y+9);ctx.quadraticCurveTo(x-4,y+4,x-8,y+9);ctx.closePath();ctx.fill();ctx.fillStyle='#263d43';ctx.fillRect(x-4,y-11,2,3);ctx.fillRect(x+2,y-11,2,3);ctx.globalAlpha=1}
+for(const p of particles){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,7);ctx.fill()}ctx.globalAlpha=1;
+for(let i=0;i<4;i++){const y=H*(.48+i*.12)+Math.sin(elapsed*.35+i)*10;ctx.fillStyle=`rgba(181,220,207,${fog*.075})`;ctx.beginPath();ctx.ellipse((W*.3+i*W*.24+elapsed*9)%(W+180)-90,y,150,19+i*3,0,0,7);ctx.fill()}ctx.restore()}
+function loop(now){if(gameState!=='playing')return;const dt=Math.min(.05,(now-last)/1000||0);last=now;update(dt);draw();if(gameState==='playing')requestAnimationFrame(loop)}
+$('startBtn').onclick=start;$('againBtn').onclick=start;$('pauseBtn').onclick=pause;$('resumeBtn').onclick=pause;$('lanternBtn').onclick=reveal;$('muteBtn').onclick=()=>{muted=!muted;$('muteBtn').textContent=muted?'Sound: Off':'Sound: On';if(!muted){ensureAudio();sound('clack')}else if(ambienceGain&&audio)ambienceGain.gain.setTargetAtTime(0,audio.currentTime,.06)};
+document.querySelectorAll('.signal').forEach(b=>b.addEventListener('click',()=>route(Number(b.dataset.platform))));
+addEventListener('keydown',e=>{if(e.repeat)return;const k=e.key.toLowerCase();if(k==='1'||k==='a')route(0);if(k==='2'||k==='s')route(1);if(k==='3'||k==='d')route(2);if(k===' '||k==='escape'){e.preventDefault();pause()}if(k==='l')reveal()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&gameState==='playing')pause()});
+function idle(){if(gameState==='start'||gameState==='ended'||gameState==='paused'){draw();requestAnimationFrame(idle)}}requestAnimationFrame(idle);
+})();
+</script>
+</body></html>
